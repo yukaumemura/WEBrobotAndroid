@@ -1,0 +1,245 @@
+AndroidManifest.xml 
+
+
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:usesCleartextTraffic="true"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WEBRobot">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+<!-- activity_main.xml android画面の設定 -->
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 見出し -->
+    <TextView
+        android:id="@+id/titleText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="アームロボット制御"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:paddingBottom="16dp" />
+
+    <!-- 手の角度 status1 の値入力 -->
+    <EditText
+        android:id="@+id/editStatus1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="角度の値を入力"
+        android:inputType="number" />
+    <!-- 手の角度 status1 の値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendStatus1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="手" />
+
+    <!-- 肩の角度 status2 の値入力 -->
+    <EditText
+        android:id="@+id/editStatus2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="角度の値を入力"
+        android:inputType="number" />
+    <!-- 肩の角度 status2 の値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendStatus2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="肩" />
+
+    <!-- 肘の角度 status3 の値入力 -->
+    <EditText
+        android:id="@+id/editStatus3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="角度の値を入力"
+        android:inputType="number" />
+    <!-- 肘の角度 status3 の値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendStatus3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="肘" />
+
+    <!-- 台座の角度 status4 の値入力 -->
+    <EditText
+        android:id="@+id/editStatus4"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="角度の値を入力"
+        android:inputType="number" />
+    <!-- 台座の角度 status4 の値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendStatus4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="台座" />
+
+    <!-- ラジオボタンの配置 -->
+    <RadioGroup
+        android:id="@+id/radioGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+        <!-- ON -->
+        <RadioButton
+            android:id="@+id/radioOn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ON"
+            android:checked="true" />
+        <!-- OFF -->
+        <RadioButton
+            android:id="@+id/radioOff"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="OFF" />
+    </RadioGroup>
+
+    <!-- ラジオボタンの値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendRadio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="LED"
+        android:layout_marginTop="8dp" />
+
+</LinearLayout>
+
+MainActivity.java
+//AndroidManifest.xml の設定
+package com.example.webrobot;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.RadioGroup;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.Scanner;
+
+public class MainActivity extends AppCompatActivity {
+
+    // ← 指定どおりのURL
+    private static final String BASE_URL = "http://joshin1.manakuruhonbu.com/setdata1.php";
+
+    private EditText editStatus1, editStatus2, editStatus3, editStatus4;
+    private RadioGroup radioGroup;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // EdgeToEdge は使いません
+        setContentView(R.layout.activity_main);
+
+        // レイアウトの部品とひも付け
+        editStatus1 = findViewById(R.id.editStatus1);
+        Button buttonStatus1 = findViewById(R.id.buttonSendStatus1);
+
+        editStatus2 = findViewById(R.id.editStatus2);
+        Button buttonStatus2 = findViewById(R.id.buttonSendStatus2);
+
+        editStatus3 = findViewById(R.id.editStatus3);
+        Button buttonStatus3 = findViewById(R.id.buttonSendStatus3);
+
+        editStatus4 = findViewById(R.id.editStatus4);
+        Button buttonStatus4 = findViewById(R.id.buttonSendStatus4);
+
+        radioGroup = findViewById(R.id.radioGroup);
+        Button buttonSendRadio = findViewById(R.id.buttonSendRadio);
+
+        // クリック時の処理
+        buttonStatus1.setOnClickListener(v ->
+                sendIfNotEmpty("status1", editStatus1.getText().toString().trim()));
+        buttonStatus2.setOnClickListener(v ->
+                sendIfNotEmpty("status2", editStatus2.getText().toString().trim()));
+        buttonStatus3.setOnClickListener(v ->
+                sendIfNotEmpty("status3", editStatus3.getText().toString().trim()));
+        buttonStatus4.setOnClickListener(v ->
+                sendIfNotEmpty("status4", editStatus4.getText().toString().trim()));
+
+        buttonSendRadio.setOnClickListener(v -> {
+            int checked = radioGroup.getCheckedRadioButtonId();
+            String val = (checked == R.id.radioOn) ? "1" : "0"; // ON=1, OFF=0
+            sendGet("val1", val);
+        });
+    }
+
+    // 空ならトースト表示、入っていれば送信
+    private void sendIfNotEmpty(String name, String value) {
+        if (value.isEmpty()) {
+            Toast.makeText(this, name + " を入力してください", Toast.LENGTH_SHORT).show();
+        } else {
+            sendGet(name, value);
+        }
+    }
+
+    // PHPにGETで送信（別スレッドで実行）
+    private void sendGet(String name, String value) {
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                String q = name + "=" + URLEncoder.encode(value, "UTF-8");
+                URL url = new URL(BASE_URL + "?" + q);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+
+                int code = conn.getResponseCode();
+                InputStream is = (code >= 200 && code < 400)
+                        ? conn.getInputStream() : conn.getErrorStream();
+                Scanner s = new Scanner(is, "UTF-8").useDelimiter("\\A");
+                String body = s.hasNext() ? s.next() : "";
+                if (body.length() > 120) body = body.substring(0, 120) + "…";
+
+                String msg = "送信: " + q + " (HTTP " + code + ")\n" + body;
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+
+            } catch (IOException e) {
+                runOnUiThread(() ->
+                        Toast.makeText(MainActivity.this, "送信エラー: " + e.getMessage(),
+                                Toast.LENGTH_LONG).show());
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+}
+

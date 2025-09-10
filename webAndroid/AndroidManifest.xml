@@ -1,0 +1,106 @@
+//AndroidManifest.xml の設定
+package com.example.webrobot;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.RadioGroup;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.Scanner;
+
+public class MainActivity extends AppCompatActivity {
+
+    // ← 指定どおりのURL
+    private static final String BASE_URL = "http://joshin1.manakuruhonbu.com/setdata1.php";
+
+    private EditText editStatus1, editStatus2, editStatus3, editStatus4;
+    private RadioGroup radioGroup;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // EdgeToEdge は使いません
+        setContentView(R.layout.activity_main);
+
+        // レイアウトの部品とひも付け
+        editStatus1 = findViewById(R.id.editStatus1);
+        Button buttonStatus1 = findViewById(R.id.buttonSendStatus1);
+
+        editStatus2 = findViewById(R.id.editStatus2);
+        Button buttonStatus2 = findViewById(R.id.buttonSendStatus2);
+
+        editStatus3 = findViewById(R.id.editStatus3);
+        Button buttonStatus3 = findViewById(R.id.buttonSendStatus3);
+
+        editStatus4 = findViewById(R.id.editStatus4);
+        Button buttonStatus4 = findViewById(R.id.buttonSendStatus4);
+
+        radioGroup = findViewById(R.id.radioGroup);
+        Button buttonSendRadio = findViewById(R.id.buttonSendRadio);
+
+        // クリック時の処理
+        buttonStatus1.setOnClickListener(v ->
+                sendIfNotEmpty("status1", editStatus1.getText().toString().trim()));
+        buttonStatus2.setOnClickListener(v ->
+                sendIfNotEmpty("status2", editStatus2.getText().toString().trim()));
+        buttonStatus3.setOnClickListener(v ->
+                sendIfNotEmpty("status3", editStatus3.getText().toString().trim()));
+        buttonStatus4.setOnClickListener(v ->
+                sendIfNotEmpty("status4", editStatus4.getText().toString().trim()));
+
+        buttonSendRadio.setOnClickListener(v -> {
+            int checked = radioGroup.getCheckedRadioButtonId();
+            String val = (checked == R.id.radioOn) ? "1" : "0"; // ON=1, OFF=0
+            sendGet("val1", val);
+        });
+    }
+
+    // 空ならトースト表示、入っていれば送信
+    private void sendIfNotEmpty(String name, String value) {
+        if (value.isEmpty()) {
+            Toast.makeText(this, name + " を入力してください", Toast.LENGTH_SHORT).show();
+        } else {
+            sendGet(name, value);
+        }
+    }
+
+    // PHPにGETで送信（別スレッドで実行）
+    private void sendGet(String name, String value) {
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                String q = name + "=" + URLEncoder.encode(value, "UTF-8");
+                URL url = new URL(BASE_URL + "?" + q);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+
+                int code = conn.getResponseCode();
+                InputStream is = (code >= 200 && code < 400)
+                        ? conn.getInputStream() : conn.getErrorStream();
+                Scanner s = new Scanner(is, "UTF-8").useDelimiter("\\A");
+                String body = s.hasNext() ? s.next() : "";
+                if (body.length() > 120) body = body.substring(0, 120) + "…";
+
+                String msg = "送信: " + q + " (HTTP " + code + ")\n" + body;
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+
+            } catch (IOException e) {
+                runOnUiThread(() ->
+                        Toast.makeText(MainActivity.this, "送信エラー: " + e.getMessage(),
+                                Toast.LENGTH_LONG).show());
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+}

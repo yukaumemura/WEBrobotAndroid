@@ -1,0 +1,106 @@
+<!-- activity_main.xml android画面の設定 -->
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 見出し -->
+    <TextView
+        android:id="@+id/titleText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="アームロボット制御"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:paddingBottom="16dp" />
+
+    <!-- 手の角度 status1 の値入力 -->
+    <EditText
+        android:id="@+id/editStatus1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="角度の値を入力"
+        android:inputType="number" />
+    <!-- 手の角度 status1 の値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendStatus1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="手" />
+
+    <!-- 肩の角度 status2 の値入力 -->
+    <EditText
+        android:id="@+id/editStatus2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="角度の値を入力"
+        android:inputType="number" />
+    <!-- 肩の角度 status2 の値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendStatus2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="肩" />
+
+    <!-- 肘の角度 status3 の値入力 -->
+    <EditText
+        android:id="@+id/editStatus3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="角度の値を入力"
+        android:inputType="number" />
+    <!-- 肘の角度 status3 の値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendStatus3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="肘" />
+
+    <!-- 台座の角度 status4 の値入力 -->
+    <EditText
+        android:id="@+id/editStatus4"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="角度の値を入力"
+        android:inputType="number" />
+    <!-- 台座の角度 status4 の値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendStatus4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="台座" />
+
+    <!-- ラジオボタンの配置 -->
+    <RadioGroup
+        android:id="@+id/radioGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+        <!-- ON -->
+        <RadioButton
+            android:id="@+id/radioOn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ON"
+            android:checked="true" />
+        <!-- OFF -->
+        <RadioButton
+            android:id="@+id/radioOff"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="OFF" />
+    </RadioGroup>
+
+    <!-- ラジオボタンの値送信ボタン -->
+    <Button
+        android:id="@+id/buttonSendRadio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="LED"
+        android:layout_marginTop="8dp" />
+
+</LinearLayout>
